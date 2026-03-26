@@ -30,8 +30,15 @@ import 'programas/programa28.dart';
 import 'programas/programa29.dart';
 import 'programas/programa30.dart';
 
-class MenuPrincipal extends StatelessWidget {
-  final List programas = [
+class MenuPrincipal extends StatefulWidget {
+  @override
+  _MenuPrincipalState createState() => _MenuPrincipalState();
+}
+
+class _MenuPrincipalState extends State<MenuPrincipal> {
+  late TextEditingController buscadorController;
+
+  final List<Map<String, dynamic>> programas = [
     {"titulo": "Ejercicio 1", "pantalla": Programa01()},
     {"titulo": "Ejercicio 2", "pantalla": Programa02()},
     {"titulo": "Ejercicio 3", "pantalla": Programa03()},
@@ -64,26 +71,72 @@ class MenuPrincipal extends StatelessWidget {
     {"titulo": "Ejercicio 30", "pantalla": Programa30()},
   ];
 
+  List<Map<String, dynamic>> filtrados = [];
+
+  @override
+  void initState() {
+    super.initState();
+    buscadorController = TextEditingController();
+    filtrados = programas;
+  }
+
+  @override
+  void dispose() {
+    buscadorController.dispose();
+    super.dispose();
+  }
+
+  void buscar(String texto) {
+    setState(() {
+      filtrados = programas.where((p) {
+        return p["titulo"].toLowerCase().contains(texto.toLowerCase());
+      }).toList();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("Menú de Programas")),
-      body: ListView.builder(
-        itemCount: programas.length,
-        itemBuilder: (context, index) {
-          return ListTile(
-            title: Text(programas[index]["titulo"]),
-            trailing: Icon(Icons.arrow_forward),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => programas[index]["pantalla"],
-                ),
-              );
-            },
-          );
-        },
+      body: Padding(
+        padding: EdgeInsets.all(10),
+        child: Column(
+          children: [
+            // 🔍 BUSCADOR
+            TextField(
+              controller: buscadorController,
+              onChanged: buscar,
+              decoration: InputDecoration(
+                labelText: "Buscar ejercicio...",
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            SizedBox(height: 10),
+
+            // 📋 LISTA
+            Expanded(
+              child: ListView.builder(
+                itemCount: filtrados.length,
+                itemBuilder: (context, index) {
+                  return ListTile(
+                    title: Text(filtrados[index]["titulo"]),
+                    trailing: Icon(Icons.arrow_forward),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => filtrados[index]["pantalla"],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
